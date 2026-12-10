@@ -1,0 +1,24 @@
+# Backend (Maven + H2)
+backend/target/
+backend/data/
+
+# Frontend (Vite)
+frontend/node_modules/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+
+# Logs
+*.log
+logs/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
