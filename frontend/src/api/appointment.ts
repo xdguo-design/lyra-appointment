@@ -225,6 +225,7 @@ export const appointmentApi = {
   checkinTriage: (id: string) => http.post<TriageTicket>(`/api/v1/triage/tickets/${id}/checkin`),
   moveTriage: (id: string, direction: 'UP' | 'DOWN' | 'TOP') =>
     http.post<TriageTicket[]>(`/api/v1/triage/tickets/${id}/move`, { direction }),
+  callTriage: (id: string) => http.post<TriageTicket>(`/api/v1/triage/tickets/${id}/call`),
   passTriage: (id: string) => http.post<TriageTicket>(`/api/v1/triage/tickets/${id}/pass`),
   recallTriage: (id: string) => http.post<TriageTicket>(`/api/v1/triage/tickets/${id}/recall`),
   toggleUrgentTriage: (id: string) => http.post<TriageTicket>(`/api/v1/triage/tickets/${id}/toggle-urgent`),

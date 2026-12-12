@@ -270,6 +270,7 @@ textarea.input { height: auto; padding: 7px 10px; }
 .tag-amber { background: var(--ehr-warn-bg); color: var(--ehr-warn); border-color: #fde68a; }
 .tag-red { background: var(--ehr-danger-bg); color: var(--ehr-danger); border-color: #fecaca; }
 .tag-cyan { background: var(--ehr-cyan-bg); color: var(--ehr-cyan); border-color: #a5f3fc; }
+.tag-purple { background: #f3e8ff; color: #6d28d9; border-color: #ddd6fe; }
 .tag-gray { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
 
 /* ---- 筛选行与卡片列表 ---- */
@@ -395,6 +396,22 @@ td {
 tbody tr { transition: background 0.14s ease; }
 tbody tr:hover { background: rgba(22, 119, 255, 0.035); }
 tbody tr:last-child td { border-bottom: none; }
+
+/* ---- 等宽数字与键盘焦点可访问性 ---- */
+.stat-val,
+.slot-time,
+.slot-meta,
+.day-pill,
+.tag,
+td {
+  font-variant-numeric: tabular-nums;
+}
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--ehr-primary);
+  outline-offset: 2px;
+}
 
 @media (prefers-reduced-transparency: reduce) {
   .page-header, .pane, .stat-card {

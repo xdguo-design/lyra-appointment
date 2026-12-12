@@ -35,12 +35,16 @@ export const ehrAuthState = reactive<{
   token: string
   user: EhrUser | null
   baseUrl: string
+  liveBaseUrl: string
+  mode: 'live' | 'sandbox'
   loginOpen: boolean
   checking: boolean
 }>({
   token: initToken(),
   user: null,
   baseUrl: '',
+  liveBaseUrl: '',
+  mode: 'live',
   loginOpen: false,
   checking: false,
 })
@@ -105,7 +109,32 @@ export const http = {
 }
 
 export const ehrAuthApi = {
-  getConfig: () => http.get<{ baseUrl: string }>('/api/v1/ehr/config'),
+  getConfig: () => http.get<{ baseUrl: string; liveBaseUrl?: string; mode?: 'live' | 'sandbox' }>('/api/v1/ehr/config'),
+  setMode: async (mode: 'live' | 'sandbox') => {
+    const res = await http.post<{
+      baseUrl: string
+      liveBaseUrl: string
+      mode: 'live' | 'sandbox'
+      session: (EhrUser & { token: string }) | null
+    }>('/api/v1/ehr/mode', { mode })
+    ehrAuthState.mode = res.mode
+    ehrAuthState.baseUrl = res.baseUrl
+    ehrAuthState.liveBaseUrl = res.liveBaseUrl
+    if (res.session) {
+      setEhrToken(res.session.token)
+      ehrAuthState.user = {
+        username: res.session.username,
+        staffCode: res.session.staffCode,
+        name: res.session.name,
+        roles: res.session.roles ?? [],
+      }
+      ehrAuthState.loginOpen = false
+    } else {
+      setEhrToken('')
+      ehrAuthState.user = null
+    }
+    return res
+  },
   login: async (username: string, password: string, rememberMe = true) => {
     const res = await http.post<EhrUser & { token: string }>('/api/v1/ehr/auth/login', {
       username,
@@ -126,6 +155,8 @@ export const ehrAuthApi = {
     try {
       const cfg = await ehrAuthApi.getConfig()
       ehrAuthState.baseUrl = cfg.baseUrl
+      ehrAuthState.liveBaseUrl = cfg.liveBaseUrl || cfg.baseUrl
+      ehrAuthState.mode = cfg.mode || (cfg.baseUrl.startsWith('local-sandbox') ? 'sandbox' : 'live')
     } catch {
       // ignore
     }

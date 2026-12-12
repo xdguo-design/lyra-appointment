@@ -68,26 +68,26 @@
           v-if="ehrAuthState.user"
           type="button"
           class="ehr-status connected"
-          :title="`已连接线上 EHR：${ehrAuthState.user.name}（点击退出）`"
-          @click="handleLogout"
+          :title="`${ehrAuthState.mode === 'sandbox' ? '本地演示模式' : '已连接线上 EHR'}：${ehrAuthState.user.name}（点击管理连接）`"
+          @click="ehrAuthState.loginOpen = true"
         >
           <span class="ehr-dot on" />
           <span v-if="!collapsed" class="ehr-status-text">
             <b>{{ ehrAuthState.user.name }}</b>
-            <small>线上 EHR 已连接 · 退出</small>
+            <small>{{ ehrAuthState.mode === 'sandbox' ? '本地演示模式 · 切换' : '线上 EHR 已连接 · 管理' }}</small>
           </span>
         </button>
         <button
           v-else
           type="button"
           class="ehr-status"
-          title="登录连接线上 EHR 平台"
+          title="登录线上 EHR 或切换本地演示模式"
           @click="ehrAuthState.loginOpen = true"
         >
           <span class="ehr-dot" />
           <span v-if="!collapsed" class="ehr-status-text">
             <b>未连接 EHR</b>
-            <small>点击登录线上平台</small>
+            <small>点击登录 / 演示模式</small>
           </span>
         </button>
       </div>
@@ -101,25 +101,53 @@
       <form class="ehr-modal" @submit.prevent="handleLogin">
         <header class="ehr-modal-head">
           <div>
-            <b>登录线上 EHR 平台</b>
+            <b>EHR 平台数据源连接</b>
             <div class="ehr-modal-sub">{{ ehrAuthState.baseUrl || 'https://119.3.216.103/ehr-console' }}</div>
           </div>
           <button type="button" class="ehr-modal-x" @click="ehrAuthState.loginOpen = false">×</button>
         </header>
         <div class="ehr-modal-body">
+          <div class="ehr-mode-switch">
+            <button
+              type="button"
+              class="btn btn-sm"
+              :class="{ 'btn-primary': ehrAuthState.mode === 'live' }"
+              :disabled="loginBusy"
+              @click="switchMode('live')"
+            >
+              线上 EHR 平台
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm"
+              :class="{ 'btn-primary': ehrAuthState.mode === 'sandbox' }"
+              :disabled="loginBusy"
+              @click="switchMode('sandbox')"
+            >
+              一键本地演示数据
+            </button>
+          </div>
           <div v-if="loginError" class="banner banner-danger" style="margin-bottom: 0">{{ loginError }}</div>
-          <div class="field">
-            <label>EHR 账号</label>
-            <input v-model="loginForm.username" class="input" style="width: 100%" placeholder="请输入线上 EHR 登录账号" autocomplete="username" required />
+          <div v-if="ehrAuthState.mode === 'sandbox'" class="banner banner-info" style="margin-bottom: 0">
+            <span>当前为本地演示模式，所有门诊/住院/床位/黑名单页面均可直接体验。</span>
           </div>
-          <div class="field">
-            <label>密码</label>
-            <input v-model="loginForm.password" class="input" style="width: 100%" type="password" placeholder="请输入密码" autocomplete="current-password" required />
-          </div>
+          <template v-else>
+            <div class="field">
+              <label>EHR 账号</label>
+              <input v-model="loginForm.username" class="input" style="width: 100%" placeholder="请输入线上 EHR 登录账号" autocomplete="username" required />
+            </div>
+            <div class="field">
+              <label>密码</label>
+              <input v-model="loginForm.password" class="input" style="width: 100%" type="password" placeholder="请输入密码" autocomplete="current-password" required />
+            </div>
+          </template>
         </div>
         <footer class="ehr-modal-foot">
-          <button type="button" class="btn" @click="ehrAuthState.loginOpen = false">取消</button>
-          <button type="submit" class="btn btn-primary" :disabled="loginBusy">
+          <button v-if="ehrAuthState.user" type="button" class="btn btn-danger" :disabled="loginBusy" @click="handleLogout">
+            退出登录
+          </button>
+          <button type="button" class="btn" @click="ehrAuthState.loginOpen = false">关闭</button>
+          <button v-if="ehrAuthState.mode === 'live'" type="submit" class="btn btn-primary" :disabled="loginBusy">
             {{ loginBusy ? '登录中…' : '登录并同步数据' }}
           </button>
         </footer>
@@ -170,7 +198,21 @@ async function handleLogin() {
 
 async function handleLogout() {
   await ehrAuthApi.logout()
+  ehrAuthState.loginOpen = false
   viewKey.value++
+}
+
+async function switchMode(mode: 'live' | 'sandbox') {
+  loginBusy.value = true
+  loginError.value = ''
+  try {
+    await ehrAuthApi.setMode(mode)
+    viewKey.value++
+  } catch (e: unknown) {
+    loginError.value = e instanceof Error ? e.message : '切换数据源失败'
+  } finally {
+    loginBusy.value = false
+  }
 }
 
 onMounted(() => {
@@ -241,6 +283,7 @@ const menuGroups: MenuGroup[] = [
     key: 'medtech-appt',
     label: '医技预约与分诊',
     items: [
+      { to: '/medtech/appoint-board', short: '集', label: '医技集中预约工作站', title: '医技集中预约工作站（按执行科室/多单合并）' },
       { to: '/opd/medtech-appointment', short: '门', label: '门诊医生医技预约', title: '门诊医生医技预约' },
       { to: '/ipd/medtech-appointment', short: '住', label: '住院医生医技预约', title: '住院医生医技预约' },
       { to: '/nurse/medtech-modify', short: '护', label: '护士医技预约修改', title: '护士医技预约修改' },
@@ -260,6 +303,7 @@ const menuGroups: MenuGroup[] = [
     key: 'embed',
     label: '外部嵌入独立入口',
     items: [
+      { href: embedUrl('medtech-appoint-board'), short: '↗', label: '医技集中预约外嵌页', title: '医技集中预约外嵌页' },
       { href: embedUrl('opd-medtech-appointment'), short: '↗', label: '门诊医生外嵌页', title: '门诊医生外嵌页' },
       { href: embedUrl('ipd-medtech-appointment'), short: '↗', label: '住院医生外嵌页', title: '住院医生外嵌页' },
     ],
@@ -543,6 +587,7 @@ watch(() => route.path, (path) => {
 .ehr-modal-sub { font-size: 11px; color: var(--ehr-text-muted); margin-top: 2px; font-family: ui-monospace, Menlo, monospace; }
 .ehr-modal-x { border: none; background: transparent; font-size: 20px; line-height: 1; color: var(--ehr-text-muted); cursor: pointer; }
 .ehr-modal-body { padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; }
+.ehr-mode-switch { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .ehr-modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--ehr-border); }
 
 /* ---- 内容区：透出全壳极光 ---- */

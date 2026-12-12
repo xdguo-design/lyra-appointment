@@ -338,15 +338,44 @@ async function saveControl() {
   }).finally(() => { busy.value = false })
 }
 
-// 切换设备类型时同步占位内容（后端 FR-6 会硬校验）
+function resolveExecDeptKey(workgroupCode: string | null | undefined, execOrg?: string | null): string {
+  const wgCode = workgroupCode?.trim()
+  if (wgCode) {
+    const wg = execGroups.value.find((o) => o.workgroupCode === wgCode)
+    if (wg?.sourceDeptCode?.trim()) return `DEPT::${wg.sourceDeptCode.trim()}`
+    return `WG::${wgCode}`
+  }
+  const org = execOrg?.trim()
+  if (org) return `ORG::${org}`
+  return ''
+}
+
+const sameDeptDevicePeer = computed(() => {
+  if (!selectedCode.value || !ctrlForm.deviceType) return null
+  const currentDeptKey = resolveExecDeptKey(ctrlForm.execWorkgroupCode, selected.value?.execOrg)
+  return (
+    groups.value.find((g) => {
+      if (g.groupCode === selectedCode.value) return false
+      if (g.deviceType !== ctrlForm.deviceType) return false
+      if (currentDeptKey) {
+        return resolveExecDeptKey(g.execWorkgroupCode, g.execOrg) === currentDeptKey
+      }
+      return true
+    }) ?? null
+  )
+})
+
+// 同执行科室、同设备下的预约组占位类型必须一致：切换执行工作组或设备类型时自动同步
 watch(
-  () => ctrlForm.deviceType,
-  (deviceType, previous) => {
-    if (!deviceType || deviceType === previous || !selectedCode.value) return
-    const peer = groups.value.find((g) => g.groupCode !== selectedCode.value && g.deviceType === deviceType)
+  () => [ctrlForm.execWorkgroupCode, ctrlForm.deviceType] as const,
+  ([, deviceType]) => {
+    if (!deviceType || !selectedCode.value) return
+    const peer = sameDeptDevicePeer.value
     if (peer && peer.appointMode !== ctrlForm.appointMode) {
       ctrlForm.appointMode = peer.appointMode
-      flash(`设备类型「${deviceLabel(deviceType)}」下已有「${peer.groupName}」使用「${peer.appointModeLabel}」，占位内容已同步`)
+      flash(
+        `同执行科室、同设备「${deviceLabel(deviceType)}」下已有「${peer.groupName}」使用「${peer.appointModeLabel}」，占位类型已自动同步`,
+      )
     }
   },
 )
@@ -716,12 +745,15 @@ onMounted(() => {
               </label>
               <label class="field">
                 <label>占位内容<i class="req">*</i></label>
-                <select v-model="ctrlForm.appointMode" class="select">
+                <select v-model="ctrlForm.appointMode" class="select" :disabled="Boolean(sameDeptDevicePeer)">
                   <option value="APPLY">申请单</option>
                   <option value="ITEM">项目</option>
                   <option value="POSITION">部位</option>
                   <option value="METHOD">方法</option>
                 </select>
+                <span v-if="sameDeptDevicePeer" class="ag-lock-hint">
+                  同科室同设备已有「{{ sameDeptDevicePeer.groupName }}」使用「{{ sameDeptDevicePeer.appointModeLabel }}」，须保持一致
+                </span>
               </label>
               <label class="field">
                 <label>占位方式<i class="req">*</i></label>
@@ -1219,6 +1251,7 @@ onMounted(() => {
 .ag-hint { margin: 8px 0 10px; font-size: 12px; line-height: 1.7; color: var(--ehr-text-muted); }
 .ag-param-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; margin-bottom: 16px; }
 .ag-param-grid .input, .ag-param-grid .select { width: 100%; }
+.ag-lock-hint { display: block; margin-top: 4px; font-size: 11px; line-height: 1.45; color: var(--ehr-warn); }
 .ag-field-wide { grid-column: 1 / -1; }
 .ag-switch-row { height: 30px; }
 .req { font-style: normal; color: var(--ehr-danger); margin-left: 2px; }

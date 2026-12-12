@@ -11,6 +11,7 @@ export const router = createRouter({
       redirect: '/center',
       children: [
         { path: 'center', name: 'center', component: () => import('../pages/AppointmentCenterPage.vue') },
+        { path: 'medtech/appoint-board', name: 'medtech-appoint-board', component: () => import('../pages/PatientAppointBoardPage.vue') },
         { path: 'device-dict', name: 'device-dict', component: () => import('../pages/DeviceDictPage.vue') },
         { path: 'appt-groups', name: 'appt-groups', component: () => import('../pages/ApptGroupMaintenancePage.vue') },
         { path: 'medtech-schedule', name: 'medtech-schedule', component: () => import('../pages/MedtechSchedulePage.vue') },
@@ -28,6 +29,11 @@ export const router = createRouter({
       path: '/embed',
       component: EmbedLayout,
       children: [
+        {
+          path: 'medtech-appoint-board',
+          name: 'embed-medtech-appoint-board',
+          component: () => import('../pages/PatientAppointBoardPage.vue'),
+        },
         {
           path: 'opd-medtech-appointment',
           name: 'embed-opd-medtech',
