@@ -36,28 +36,37 @@ const filtered = computed(() =>
 )
 
 async function load() {
-  const [rList, gList, dList] = await Promise.all([
-    appointmentApi.getCenterRows(),
-    appointmentApi.getGroups(),
-    appointmentApi.getDates(),
-  ])
-  rows.value = rList
-  groups.value = gList
-  dates.value = dList
-  if (gList.length && !gList.some((g) => g.code === selectedGroup.value)) {
-    selectedGroup.value = gList[0].code
+  error.value = ''
+  try {
+    const [rList, gList, dList] = await Promise.all([
+      appointmentApi.getCenterRows(),
+      appointmentApi.getGroups(),
+      appointmentApi.getDates(),
+    ])
+    rows.value = rList
+    groups.value = gList
+    dates.value = dList
+    if (gList.length && !gList.some((g) => g.code === selectedGroup.value)) {
+      selectedGroup.value = gList[0].code
+    }
+    if (dList.length && !dList.includes(selectedDate.value)) {
+      selectedDate.value = dList[0]
+    }
+    await loadSlots()
+  } catch (e: unknown) {
+    error.value = e instanceof Error ? e.message : '加载预约台账失败'
   }
-  if (dList.length && !dList.includes(selectedDate.value)) {
-    selectedDate.value = dList[0]
-  }
-  await loadSlots()
 }
 
 async function loadSlots() {
   if (!selectedGroup.value || !selectedDate.value) return
-  slots.value = await appointmentApi.getSlots(selectedGroup.value, selectedDate.value)
-  if (!slots.value.some((s) => s.id === selectedSlotId.value)) {
-    selectedSlotId.value = ''
+  try {
+    slots.value = await appointmentApi.getSlots(selectedGroup.value, selectedDate.value)
+    if (!slots.value.some((s) => s.id === selectedSlotId.value)) {
+      selectedSlotId.value = ''
+    }
+  } catch (e: unknown) {
+    error.value = e instanceof Error ? e.message : '加载号源时段失败'
   }
 }
 

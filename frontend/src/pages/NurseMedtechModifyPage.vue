@@ -42,39 +42,58 @@ const filteredRows = computed(() =>
 const activeRow = computed(() => rows.value.find((r) => r.order.id === selectedOrderId.value) ?? filteredRows.value[0] ?? null)
 
 async function loadData() {
-  const [res, gList, dList] = await Promise.all([
-    appointmentApi.getNurseBookedOrders(workgroup.value),
-    appointmentApi.getGroups(),
-    appointmentApi.getDates(),
-  ])
-  leadMinutes.value = res.leadMinutes
-  rows.value = res.items
-  if (Array.isArray(res.workgroups)) {
-    workgroups.value = res.workgroups
+  error.value = ''
+  try {
+    const [res, gList, dList] = await Promise.all([
+      appointmentApi.getNurseBookedOrders(workgroup.value),
+      appointmentApi.getGroups(),
+      appointmentApi.getDates(),
+    ])
+    leadMinutes.value = res.leadMinutes
+    rows.value = res.items
+    if (Array.isArray(res.workgroups)) {
+      workgroups.value = res.workgroups
+    }
+    groups.value = gList
+    dates.value = dList
+    if (dList.length && !dList.includes(selectedDate.value)) {
+      selectedDate.value = dList[0]
+    }
+    const current = rows.value.find((r) => r.order.id === selectedOrderId.value) ?? rows.value[0]
+    if (current) {
+      selectedOrderId.value = current.order.id
+      selectedGroup.value = current.order.groupCode
+      transport.value = current.order.transport
+      prepNotes.value = [...(current.order.prepNotes ?? [])]
+    }
+    await loadSlots()
+  } catch (e: unknown) {
+    error.value = e instanceof Error ? e.message : '加载护士预约列表失败'
   }
-  groups.value = gList
-  dates.value = dList
-  if (dList.length && !dList.includes(selectedDate.value)) {
-    selectedDate.value = dList[0]
-  }
-  const current = rows.value.find((r) => r.order.id === selectedOrderId.value) ?? rows.value[0]
-  if (current) {
-    selectedOrderId.value = current.order.id
-    selectedGroup.value = current.order.groupCode
-    transport.value = current.order.transport
-    prepNotes.value = [...(current.order.prepNotes ?? [])]
-  }
-  await loadSlots()
 }
 
 async function loadSlots() {
-  slots.value = await appointmentApi.getSlots(selectedGroup.value, selectedDate.value)
-  selectedSlotId.value = ''
+  if (!selectedGroup.value || !selectedDate.value) {
+    slots.value = []
+    selectedSlotId.value = ''
+    return
+  }
+  try {
+    slots.value = await appointmentApi.getSlots(selectedGroup.value, selectedDate.value)
+    selectedSlotId.value = ''
+  } catch (e: unknown) {
+    error.value = e instanceof Error ? e.message : '加载号源时段失败'
+  }
 }
 
 async function changeLeadMinutes(mins: number) {
-  await appointmentApi.updateLeadMinutes(mins)
-  await loadData()
+  error.value = ''
+  try {
+    await appointmentApi.updateLeadMinutes(mins)
+    await loadData()
+  } catch (e: unknown) {
+    error.value = e instanceof Error ? e.message : '更新锁定阈值失败'
+  }
 }
 
 async function pickRow(r: NurseOrderRow) {
