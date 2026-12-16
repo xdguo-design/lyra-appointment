@@ -1,0 +1,606 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>预约服务组维护</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'medical-blue': '#1677FF',
+        'medical-blue-tint': '#EDF0FF',
+        'medical-blue-border': '#AFC6FF',
+        'medical-blue-text': '#004398',
+        'teal-booked': '#0D9488',
+        'teal-booked-tint': '#F2FFFC',
+        'teal-booked-soft': '#CCFAF1',
+        'teal-booked-border': '#6BD8CB',
+        'teal-booked-text': '#005049',
+        'amber-pending': '#D97706',
+        'amber-pending-tint': '#FFFBEB',
+        'amber-pending-soft': '#FEF3C7',
+        'amber-pending-border': '#FCD34D',
+        'amber-pending-text': '#6E3900',
+        'red-cancel': '#DC2626',
+        'red-cancel-tint': '#FEF2F2',
+        'red-cancel-border': '#FCA5A5',
+        'red-cancel-text': '#93000A',
+        'purple-badge': '#7C3AED',
+        'purple-badge-tint': '#F5F3FF',
+        'purple-badge-text': '#5B21B6',
+        'light-primary': '#0059C7',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#191C1E',
+        'light-surface-canvas': '#F6F8FB',
+        'light-surface-subtle': '#F1F5F9',
+        'light-surface-hover': '#F8FAFC',
+        'light-on-surface-muted': '#5B5F61',
+        'light-on-surface-subtle': '#6E7073',
+        'light-outline': '#E2E8F0',
+        'light-outline-subtle': '#EFF1F4',
+        'light-outline-strong': '#CBD5E1',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="bg-light-surface-canvas text-light-on-surface font-body antialiased selection:bg-medical-blue-tint selection:text-medical-blue-text">
+  <div class="min-h-[1024px] lg:h-[1024px] flex flex-col overflow-x-hidden lg:overflow-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen|||lg:h-[1024px]===lg:h-screen">
+
+    <!-- 顶部精简页头 -->
+    <header class="bg-light-surface border-b border-light-outline px-xl py-sm flex flex-wrap items-center justify-between gap-md shrink-0">
+      <div class="flex items-center gap-md">
+        <div class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">tune</span>
+        </div>
+        <div class="flex items-center gap-md">
+          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">预约服务组维护</h1>
+          <span class="hidden sm:inline-flex items-center px-sm py-xs rounded-full bg-light-surface-subtle text-light-on-surface-muted font-label text-label-sm" data-design-text-token="label-sm">
+            预约控制 / 注意事项 / 检查项目管理 / 登记人员
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-sm">
+        <button type="button" class="h-8 inline-flex items-center gap-xs px-md rounded bg-light-surface border border-light-outline text-light-on-surface-muted hover:text-light-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">help_outline</span>
+          <span data-design-text-token="label-md">提示</span>
+        </button>
+        <button type="button" class="h-8 inline-flex items-center gap-xs px-md rounded bg-light-surface border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-subtle transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">refresh</span>
+          <span data-design-text-token="label-md">刷新</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主体两栏工作台 -->
+    <main class="flex-1 min-h-0 p-md grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-md">
+
+      <!-- 【左栏 (340px) · 树形服务组列表】 -->
+      <aside aria-label="服务组列表" class="bg-light-surface border border-light-outline rounded-lg flex flex-col min-h-0 overflow-hidden shadow-sm">
+        <div class="px-lg py-md border-b border-light-outline-subtle flex items-center justify-between shrink-0">
+          <h2 class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">服务组</h2>
+          <span class="px-sm py-xs rounded-full bg-light-surface-subtle text-light-on-surface-muted font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">5 个</span>
+        </div>
+
+        <div class="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-md flex flex-col gap-md">
+
+          <!-- 工作组 1：CT技师组 -->
+          <section class="border border-light-outline rounded-lg overflow-hidden">
+            <div class="px-md py-sm bg-light-surface-hover border-b border-light-outline-subtle flex items-center justify-between gap-sm">
+              <div class="flex flex-col">
+                <div class="flex items-center gap-xs">
+                  <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">CT技师组</span>
+                  <span class="px-xs py-xs rounded-full bg-medical-blue-tint text-medical-blue-text font-label text-label-sm tabular-nums">2个</span>
+                </div>
+                <span class="font-body text-body-sm text-light-on-surface-subtle" data-design-text-token="body-sm">医学影像科</span>
+              </div>
+              <button type="button" class="px-sm py-xs rounded bg-light-surface border border-light-outline text-medical-blue-text hover:bg-medical-blue-tint font-label text-label-sm transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">+ 新增预约组</span>
+              </button>
+            </div>
+
+            <div class="p-sm flex flex-col gap-sm bg-light-surface">
+              <!-- 子项 1 -->
+              <div class="group-item p-sm rounded-lg bg-light-surface border border-light-outline hover:border-medical-blue flex items-center justify-between gap-sm cursor-pointer transition-colors duration-state-change">
+                <div class="flex flex-col gap-xs min-w-0">
+                  <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">CT 检查预约</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-subtle" data-design-text-token="mono-sm">MT-SG-CT</span>
+                  <span class="font-body text-body-sm text-light-on-surface-muted tabular-nums" data-design-text-token="body-sm">螺旋CT(1) · 项目 1 · 注意 1 · 人员 2</span>
+                </div>
+                <label class="inline-flex items-center gap-xs shrink-0 cursor-pointer">
+                  <input type="checkbox" checked class="sr-only peer">
+                  <span class="w-8 h-4 rounded-full bg-teal-booked relative transition-colors after:content-[&#39;&#39;] after:absolute after:top-0.5 after:left-4 after:w-3 after:h-3 after:rounded-full after:bg-light-surface"></span>
+                  <span class="font-label text-label-sm text-teal-booked-text">有效</span>
+                </label>
+              </div>
+
+              <!-- 子项 2（当前选中） -->
+              <div class="group-item p-sm rounded-lg bg-medical-blue-tint border border-medical-blue flex items-center justify-between gap-sm cursor-pointer transition-colors duration-state-change">
+                <div class="flex flex-col gap-xs min-w-0">
+                  <span class="font-title text-title-sm text-medical-blue-text" data-design-text-token="title-sm">双源CT增强预约</span>
+                  <span class="font-mono text-mono-sm text-medical-blue-text" data-design-text-token="mono-sm">MT-SG-CT-ENH</span>
+                  <span class="font-body text-body-sm text-light-on-surface-muted tabular-nums" data-design-text-token="body-sm">螺旋CT(1) · 项目 3 · 注意 2 · 人员 2</span>
+                </div>
+                <label class="inline-flex items-center gap-xs shrink-0 cursor-pointer">
+                  <input type="checkbox" checked class="sr-only peer">
+                  <span class="w-8 h-4 rounded-full bg-teal-booked relative transition-colors after:content-[&#39;&#39;] after:top-0.5 after:left-4 after:w-3 after:h-3 after:rounded-full after:bg-light-surface"></span>
+                  <span class="font-label text-label-sm text-teal-booked-text">有效</span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- 工作组 2：核磁技师组 -->
+          <section class="border border-light-outline rounded-lg overflow-hidden">
+            <div class="px-md py-sm bg-light-surface-hover border-b border-light-outline-subtle flex items-center justify-between gap-sm">
+              <div class="flex flex-col">
+                <div class="flex items-center gap-xs">
+                  <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">核磁技师组</span>
+                  <span class="px-xs py-xs rounded-full bg-light-surface-subtle text-light-on-surface-muted font-label text-label-sm tabular-nums">2个</span>
+                </div>
+                <span class="font-body text-body-sm text-light-on-surface-subtle" data-design-text-token="body-sm">医学影像科</span>
+              </div>
+              <button type="button" class="px-sm py-xs rounded bg-light-surface border border-light-outline text-medical-blue-text hover:bg-medical-blue-tint font-label text-label-sm transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">+ 新增预约组</span>
+              </button>
+            </div>
+
+            <div class="p-sm flex flex-col gap-sm bg-light-surface">
+              <div class="group-item p-sm rounded-lg bg-light-surface border border-light-outline hover:border-medical-blue flex items-center justify-between gap-sm cursor-pointer">
+                <div class="flex flex-col gap-xs min-w-0">
+                  <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">3.0T 磁共振预约</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-subtle" data-design-text-token="mono-sm">MT-SG-MR3</span>
+                  <span class="font-body text-body-sm text-light-on-surface-muted tabular-nums" data-design-text-token="body-sm">磁共振(2) · 项目 4 · 注意 2 · 人员 3</span>
+                </div>
+                <label class="inline-flex items-center gap-xs shrink-0 cursor-pointer">
+                  <span class="w-8 h-4 rounded-full bg-teal-booked relative after:content-[&#39;&#39;] after:absolute after:top-0.5 after:left-4 after:w-3 after:h-3 after:rounded-full after:bg-light-surface"></span>
+                  <span class="font-label text-label-sm text-teal-booked-text">有效</span>
+                </label>
+              </div>
+
+              <div class="group-item p-sm rounded-lg bg-light-surface-subtle border border-light-outline hover:border-medical-blue flex items-center justify-between gap-sm cursor-pointer">
+                <div class="flex flex-col gap-xs min-w-0">
+                  <span class="font-title text-title-sm text-light-on-surface-muted" data-design-text-token="title-sm">1.5T/2.0T 磁共振预约</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-muted" data-design-text-token="mono-sm">MT-SG-MR1</span>
+                  <span class="font-body text-body-sm text-light-on-surface-muted tabular-nums" data-design-text-token="body-sm">磁共振(2) · 项目 2 · 注意 1 · 人员 2</span>
+                </div>
+                <label class="inline-flex items-center gap-xs shrink-0 cursor-pointer">
+                  <span class="w-8 h-4 rounded-full bg-light-outline-strong relative after:content-[&#39;&#39;] after:absolute after:top-0.5 after:left-0.5 after:w-3 after:h-3 after:rounded-full after:bg-light-surface"></span>
+                  <span class="font-label text-label-sm text-light-on-surface-muted">停用</span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- 工作组 3：超声技师组 -->
+          <section class="border border-light-outline rounded-lg overflow-hidden">
+            <div class="px-md py-sm bg-light-surface-hover border-b border-light-outline-subtle flex items-center justify-between gap-sm">
+              <div class="flex flex-col">
+                <div class="flex items-center gap-xs">
+                  <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">超声技师组</span>
+                  <span class="px-xs py-xs rounded-full bg-light-surface-subtle text-light-on-surface-muted font-label text-label-sm tabular-nums">1个</span>
+                </div>
+                <span class="font-body text-body-sm text-light-on-surface-subtle" data-design-text-token="body-sm">超声医学科</span>
+              </div>
+              <button type="button" class="px-sm py-xs rounded bg-light-surface border border-light-outline text-medical-blue-text hover:bg-medical-blue-tint font-label text-label-sm transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">+ 新增预约组</span>
+              </button>
+            </div>
+
+            <div class="p-sm flex flex-col gap-sm bg-light-surface">
+              <div class="group-item p-sm rounded-lg bg-light-surface border border-light-outline hover:border-medical-blue flex items-center justify-between gap-sm cursor-pointer">
+                <div class="flex flex-col gap-xs min-w-0">
+                  <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">超声检查预约</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-subtle" data-design-text-token="mono-sm">MT-SG-US</span>
+                  <span class="font-body text-body-sm text-light-on-surface-muted tabular-nums" data-design-text-token="body-sm">彩色超声(16) · 项目 0 · 注意 1 · 人员 1</span>
+                </div>
+                <label class="inline-flex items-center gap-xs shrink-0 cursor-pointer">
+                  <span class="w-8 h-4 rounded-full bg-teal-booked relative after:content-[&#39;&#39;] after:absolute after:top-0.5 after:left-4 after:w-3 after:h-3 after:rounded-full after:bg-light-surface"></span>
+                  <span class="font-label text-label-sm text-teal-booked-text">有效</span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </aside>
+
+      <!-- 【右栏 · 主内容区】 -->
+      <section aria-label="服务组配置详情" class="bg-light-surface border border-light-outline rounded-lg flex flex-col min-h-0 overflow-hidden shadow-sm">
+        <!-- 顶部标题 + 执行机构标签 + 保存按钮 -->
+        <div class="px-xl py-md border-b border-light-outline-subtle flex flex-wrap items-center justify-between gap-md shrink-0">
+          <div class="flex items-center gap-md flex-wrap">
+            <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">双源CT增强预约</h2>
+            <span class="font-mono text-mono-sm text-light-on-surface-subtle" data-design-text-token="mono-sm">MT-SG-CT-ENH</span>
+            <span class="px-sm py-xs rounded bg-light-surface-subtle text-light-on-surface-muted font-label text-label-sm" data-design-text-token="label-sm">执行机构：放射科</span>
+            <span class="px-sm py-xs rounded-full bg-teal-booked-tint text-teal-booked-text font-label text-label-sm" data-design-text-token="label-sm">有效</span>
+          </div>
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="h-8 inline-flex items-center justify-center gap-xs px-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-medical-blue-text transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">save</span>
+            <span data-design-text-token="label-lg">保存预约控制</span>
+          </button>
+        </div>
+
+        <!-- 四个子页签 -->
+        <!-- COMPONENT: tabs-horizontal -->
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="flex-1 min-h-0 flex flex-col">
+          <div role="tablist" aria-label="预约服务组维护子页签" class="px-xl flex items-center gap-xl border-b border-light-outline shrink-0">
+            <button role="tab" id="tab-control" aria-selected="true" aria-controls="panel-control" tabindex="0" class="sg-tab py-md border-b-2 border-medical-blue text-medical-blue-text font-label text-label-lg whitespace-nowrap">
+              <span data-design-text-token="label-lg">预约控制</span>
+            </button>
+            <button role="tab" id="tab-notices" aria-selected="false" aria-controls="panel-notices" tabindex="-1" class="sg-tab py-md border-b-2 border-transparent text-light-on-surface-muted hover:text-light-on-surface font-label text-label-lg whitespace-nowrap">
+              <span class="tabular-nums" data-design-text-token="label-lg">注意事项 (2)</span>
+            </button>
+            <button role="tab" id="tab-items" aria-selected="false" aria-controls="panel-items" tabindex="-1" class="sg-tab py-md border-b-2 border-transparent text-light-on-surface-muted hover:text-light-on-surface font-label text-label-lg whitespace-nowrap">
+              <span class="tabular-nums" data-design-text-token="label-lg">检查项目管理 (3)</span>
+            </button>
+            <button role="tab" id="tab-staff" aria-selected="false" aria-controls="panel-staff" tabindex="-1" class="sg-tab py-md border-b-2 border-transparent text-light-on-surface-muted hover:text-light-on-surface font-label text-label-lg whitespace-nowrap">
+              <span class="tabular-nums" data-design-text-token="label-lg">登记人员 (2)</span>
+            </button>
+          </div>
+
+          <!-- 「预约控制」页签内容 -->
+          <div id="panel-control" role="tabpanel" aria-labelledby="tab-control" class="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-xl flex flex-col gap-xl">
+
+            <!-- 上方三列表单 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-lg items-start">
+              <!-- 所属执行工作组 -->
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">所属执行工作组</span>
+                <select class="h-9 px-md rounded bg-light-surface border border-light-outline text-light-on-surface font-body text-body-md focus:border-medical-blue focus:ring-1 focus:ring-medical-blue">
+                  <option selected>CT技师组（医学影像科）</option>
+                  <option>核磁技师组（医学影像科）</option>
+                  <option>超声技师组（超声医学科）</option>
+                </select>
+              </label>
+
+              <!-- 设备类型 -->
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">设备类型 <span class="text-red-cancel">*</span></span>
+                <select class="h-9 px-md rounded bg-light-surface border border-light-outline text-light-on-surface font-body text-body-md focus:border-medical-blue focus:ring-1 focus:ring-medical-blue">
+                  <option selected>螺旋CT (1)</option>
+                  <option>磁共振 (2)</option>
+                  <option>彩色超声 (16)</option>
+                </select>
+              </label>
+
+              <!-- 占位内容（锁定状态 + 琥珀色提示） -->
+              <div class="flex flex-col gap-xs">
+                <label class="flex items-center justify-between">
+                  <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">占位内容 <span class="text-red-cancel">*</span></span>
+                  <span class="inline-flex items-center gap-xs text-amber-pending-text font-label text-label-sm">
+                    <span class="material-symbols-outlined text-body-sm" aria-hidden="true">lock</span>
+                    <span>规则锁定</span>
+                  </span>
+                </label>
+                <select disabled aria-describedby="occupancy-lock-hint" class="h-9 px-md rounded bg-light-surface-subtle border border-amber-pending-border text-light-on-surface-muted font-body text-body-md cursor-not-allowed">
+                  <option selected>按申请单</option>
+                  <option>按项目</option>
+                  <option>按部位</option>
+                </select>
+                <p id="occupancy-lock-hint" class="font-body text-body-sm text-amber-pending-text" data-design-text-token="body-sm">
+                  同科室同设备已有『CT 检查预约』使用『按申请单』，须保持一致
+                </p>
+              </div>
+
+              <!-- 占位方式（同科室同设备锁定一致） -->
+              <div class="flex flex-col gap-xs">
+                <label class="flex items-center justify-between">
+                  <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">占位方式 <span class="text-red-cancel">*</span></span>
+                  <span class="inline-flex items-center gap-xs text-amber-pending-text font-label text-label-sm">
+                    <span class="material-symbols-outlined text-body-sm" aria-hidden="true">lock</span>
+                    <span>规则锁定</span>
+                  </span>
+                </label>
+                <select disabled aria-describedby="slot-mode-lock-hint" class="h-9 px-md rounded bg-light-surface-subtle border border-amber-pending-border text-light-on-surface-muted font-body text-body-md cursor-not-allowed">
+                  <option selected>时段（数量池）</option>
+                  <option>时段（占位池）</option>
+                  <option>队列号序</option>
+                </select>
+                <p id="slot-mode-lock-hint" class="font-body text-body-sm text-amber-pending-text" data-design-text-token="body-sm">
+                  同科室同设备须与『CT 检查预约』的『时段（数量池）』保持一致
+                </p>
+              </div>
+
+              <!-- 检查地址（占两列） -->
+              <label class="flex flex-col gap-xs md:col-span-2">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">检查地址</span>
+                <input type="text" value="医技楼 1 层双源 CT 候诊区（增强注射室旁）" class="h-9 px-md rounded bg-light-surface border border-light-outline text-light-on-surface font-body text-body-md focus:border-medical-blue focus:ring-1 focus:ring-medical-blue">
+              </label>
+            </div>
+
+            <!-- 下方三张渠道控制卡片 -->
+            <div class="flex flex-col gap-md">
+              <!-- 卡片 1：门诊预约 -->
+              <article class="border border-light-outline rounded-lg p-lg bg-light-surface flex flex-col gap-md">
+                <header class="flex flex-wrap items-center justify-between gap-md pb-sm border-b border-light-outline-subtle">
+                  <div class="flex items-center gap-sm">
+                    <label class="inline-flex items-center gap-sm cursor-pointer">
+                      <input type="checkbox" checked class="rounded border-light-outline-strong text-light-primary focus:ring-medical-blue">
+                      <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">门诊预约</span>
+                    </label>
+                    <span class="px-sm py-xs rounded-full bg-teal-booked-tint text-teal-booked-text font-label text-label-sm" data-design-text-token="label-sm">启用中</span>
+                  </div>
+                  <div class="flex items-center gap-lg font-body text-body-sm text-light-on-surface">
+                    <label class="inline-flex items-center gap-xs cursor-pointer">
+                      <input type="checkbox" checked class="rounded border-light-outline-strong text-light-primary focus:ring-medical-blue">
+                      <span>预约中心</span>
+                    </label>
+                    <label class="inline-flex items-center gap-xs cursor-pointer">
+                      <input type="checkbox" checked class="rounded border-light-outline-strong text-light-primary focus:ring-medical-blue">
+                      <span>医生</span>
+                    </label>
+                    <label class="inline-flex items-center gap-xs cursor-pointer">
+                      <input type="checkbox" class="rounded border-light-outline-strong text-light-primary focus:ring-medical-blue">
+                      <span>自助</span>
+                    </label>
+                  </div>
+                </header>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-lg">
+                  <label class="flex flex-col gap-xs">
+                    <span class="font-label text-label-md text-light-on-surface-muted" data-design-text-token="label-md">可约天数</span>
+                    <input type="number" value="7" class="h-8 px-md rounded bg-light-surface border border-light-outline font-mono text-mono-sm text-light-on-surface tabular-nums focus:border-medical-blue focus:ring-1 focus:ring-medical-blue">
+                  </label>
+                  <label class="flex flex-col gap-xs">
+                    <span class="font-label text-label-md text-light-on-surface-muted" data-design-text-token="label-md">非医技延时(分)</span>
+                    <input type="number" value="0" class="h-8 px-md rounded bg-light-surface border border-light-outline font-mono text-mono-sm text-light-on-surface tabular-nums focus:border-medical-blue focus:ring-1 focus:ring-medical-blue">
+                  </label>
+                  <label class="flex flex-col gap-xs">
+                    <span class="font-label text-label-md text-light-on-surface-muted" data-design-text-token="label-md">释放延时(分)</span>
+                    <input type="number" value="0" class="h-8 px-md rounded bg-light-surface border border-light-outline font-mono text-mono-sm text-light-on-surface tabular-nums focus:border-medical-blue focus:ring-1 focus:ring-medical-blue">
+                  </label>
+                </div>
+
+                <footer class="flex items-center justify-between gap-md pt-sm border-t border-light-outline-subtle">
+                  <div class="flex items-center gap-sm font-body text-body-sm">
+                    <span class="text-light-on-surface-muted">执行工作组范围</span>
+                    <span class="px-sm py-xs rounded bg-medical-blue-tint text-medical-blue-text font-label text-label-sm">白名单</span>
+                    <span class="text-light-on-surface-subtle">未选择，不限制执行工作组</span>
+                  </div>
+                  <button type="button" class="px-md py-xs rounded bg-light-surface border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-subtle transition-colors duration-state-change">
+                    <span data-design-text-token="label-md">配置名单</span>
+                  </button>
+                </footer>
+              </article>
+
+              <!-- 卡片 2：住院预约 -->
+              <article class="border border-light-outline rounded-lg p-lg bg-light-surface flex flex-col gap-md">
+                <header class="flex flex-wrap items-center justify-between gap-md pb-sm border-b border-light-outline-subtle">
+                  <div class="flex items-center gap-sm">
+                    <label class="inline-flex items-center gap-sm cursor-pointer">
+                      <input type="checkbox" checked class="rounded border-light-outline-strong text-light-primary focus:ring-medical-blue">
+                      <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">住院预约</span>
+                    </label>
+                    <span class="px-sm py-xs rounded-full bg-teal-booked-tint text-teal-booked-text font-label text-label-sm" data-design-text-token="label-sm">启用中</span>
+                  </div>
+                  <div class="flex items-center gap-lg font-body text-body-sm text-light-on-surface">
+                    <label class="inline-flex items-center gap-xs cursor-pointer">
+                      <input type="checkbox" checked class="rounded border-light-outline-strong text-light-primary focus:ring-medical-blue">
+                      <span>预约中心</span>
+                    </label>
+                    <label class="inline-flex items-center gap-xs cursor-pointer">
+                      <input type="checkbox" checked class="rounded border-light-outline-strong text-light-primary focus:ring-medical-blue">
+                      <span>临床</span>
+                    </label>
+                    <label class="inline-flex items-center gap-xs cursor-pointer">
+                      <input type="checkbox" class="rounded border-light-outline-strong text-light-primary focus:ring-medical-blue">
+                      <span>自助</span>
+                    </label>
+                  </div>
+                </header>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-lg">
+                  <label class="flex flex-col gap-xs">
+                    <span class="font-label text-label-md text-light-on-surface-muted" data-design-text-token="label-md">可约天数</span>
+                    <input type="number" value="7" class="h-8 px-md rounded bg-light-surface border border-light-outline font-mono text-mono-sm text-light-on-surface tabular-nums focus:border-medical-blue focus:ring-1 focus:ring-medical-blue">
+                  </label>
+                  <label class="flex flex-col gap-xs">
+                    <span class="font-label text-label-md text-light-on-surface-muted" data-design-text-token="label-md">延时(分)</span>
+                    <input type="number" value="0" class="h-8 px-md rounded bg-light-surface border border-light-outline font-mono text-mono-sm text-light-on-surface tabular-nums focus:border-medical-blue focus:ring-1 focus:ring-medical-blue">
+                  </label>
+                  <label class="flex flex-col gap-xs">
+                    <span class="font-label text-label-md text-light-on-surface-muted" data-design-text-token="label-md">释放延时(分)</span>
+                    <input type="number" value="0" class="h-8 px-md rounded bg-light-surface border border-light-outline font-mono text-mono-sm text-light-on-surface tabular-nums focus:border-medical-blue focus:ring-1 focus:ring-medical-blue">
+                  </label>
+                </div>
+
+                <footer class="flex items-center justify-between gap-md pt-sm border-t border-light-outline-subtle">
+                  <div class="flex items-center gap-sm font-body text-body-sm">
+                    <span class="text-light-on-surface-muted">执行工作组范围</span>
+                    <span class="px-sm py-xs rounded bg-medical-blue-tint text-medical-blue-text font-label text-label-sm">白名单</span>
+                    <span class="text-light-on-surface-subtle">未选择，不限制执行工作组</span>
+                  </div>
+                  <button type="button" class="px-md py-xs rounded bg-light-surface border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-subtle transition-colors duration-state-change">
+                    <span data-design-text-token="label-md">配置名单</span>
+                  </button>
+                </footer>
+              </article>
+
+              <!-- 卡片 3：体检预约（已停用） -->
+              <article class="border border-light-outline-subtle rounded-lg p-lg bg-light-surface-hover flex flex-col gap-md">
+                <header class="flex flex-wrap items-center justify-between gap-md pb-sm border-b border-light-outline-subtle">
+                  <div class="flex items-center gap-sm">
+                    <label class="inline-flex items-center gap-sm cursor-pointer">
+                      <input type="checkbox" class="rounded border-light-outline-strong text-light-primary focus:ring-medical-blue">
+                      <span class="font-title text-title-sm text-light-on-surface-muted" data-design-text-token="title-sm">体检预约</span>
+                    </label>
+                    <span class="px-sm py-xs rounded-full bg-light-surface-subtle text-light-on-surface-muted font-label text-label-sm" data-design-text-token="label-sm">已停用</span>
+                  </div>
+                  <div class="flex items-center gap-lg font-body text-body-sm text-light-on-surface-muted">
+                    <label class="inline-flex items-center gap-xs">
+                      <input type="checkbox" disabled class="rounded border-light-outline bg-light-surface-subtle">
+                      <span>预约中心</span>
+                    </label>
+                    <label class="inline-flex items-center gap-xs">
+                      <input type="checkbox" disabled class="rounded border-light-outline bg-light-surface-subtle">
+                      <span>医生</span>
+                    </label>
+                    <label class="inline-flex items-center gap-xs">
+                      <input type="checkbox" disabled class="rounded border-light-outline bg-light-surface-subtle">
+                      <span>自助</span>
+                    </label>
+                  </div>
+                </header>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-lg">
+                  <label class="flex flex-col gap-xs">
+                    <span class="font-label text-label-md text-light-on-surface-subtle" data-design-text-token="label-md">可约天数</span>
+                    <input type="number" value="7" disabled class="h-8 px-md rounded bg-light-surface-subtle border border-light-outline font-mono text-mono-sm text-light-on-surface-subtle tabular-nums">
+                  </label>
+                  <label class="flex flex-col gap-xs">
+                    <span class="font-label text-label-md text-light-on-surface-subtle" data-design-text-token="label-md">延时(分)</span>
+                    <input type="number" value="0" disabled class="h-8 px-md rounded bg-light-surface-subtle border border-light-outline font-mono text-mono-sm text-light-on-surface-subtle tabular-nums">
+                  </label>
+                  <label class="flex flex-col gap-xs">
+                    <span class="font-label text-label-md text-light-on-surface-subtle" data-design-text-token="label-md">释放延时(分)</span>
+                    <input type="number" value="0" disabled class="h-8 px-md rounded bg-light-surface-subtle border border-light-outline font-mono text-mono-sm text-light-on-surface-subtle tabular-nums">
+                  </label>
+                </div>
+
+                <footer class="flex items-center justify-between gap-md pt-sm border-t border-light-outline-subtle">
+                  <div class="flex items-center gap-sm font-body text-body-sm">
+                    <span class="text-light-on-surface-subtle">执行工作组范围</span>
+                    <span class="px-sm py-xs rounded bg-light-surface-subtle text-light-on-surface-subtle font-label text-label-sm">黑名单</span>
+                    <span class="text-light-on-surface-subtle">未配置限制</span>
+                  </div>
+                  <button type="button" disabled class="px-md py-xs rounded bg-light-surface-subtle border border-light-outline text-light-on-surface-subtle font-label text-label-md cursor-not-allowed">
+                    <span data-design-text-token="label-md">配置名单</span>
+                  </button>
+                </footer>
+              </article>
+            </div>
+          </div>
+
+          <!-- 其他子页签占位面板 -->
+          <div id="panel-notices" role="tabpanel" aria-labelledby="tab-notices" hidden class="flex-1 min-h-0 overflow-y-auto p-xl">
+            <div class="border border-light-outline rounded-lg p-lg flex flex-col gap-md">
+              <h3 class="font-title text-title-sm text-light-on-surface">双源CT增强预约注意事项 (2)</h3>
+              <ul class="flex flex-col gap-sm font-body text-body-md text-light-on-surface-muted">
+                <li class="p-md rounded bg-amber-pending-tint text-amber-pending-text">1. 碘对比剂过敏史、严重肾功能不全及甲亢未控制患者严禁直接预约增强检查。</li>
+                <li class="p-md rounded bg-light-surface-subtle text-light-on-surface">2. 检查前需空腹 4 小时以上，可少量饮用白开水。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div id="panel-items" role="tabpanel" aria-labelledby="tab-items" hidden class="flex-1 min-h-0 overflow-y-auto p-xl">
+            <div class="border border-light-outline rounded-lg p-lg flex flex-col gap-md">
+              <h3 class="font-title text-title-sm text-light-on-surface">已关联检查项目 (3)</h3>
+              <p class="font-body text-body-md text-light-on-surface-muted">胸部双源CT增强扫描、全腹部CT三期增强扫描、冠状动脉CTA成像。</p>
+            </div>
+          </div>
+
+          <div id="panel-staff" role="tabpanel" aria-labelledby="tab-staff" hidden class="flex-1 min-h-0 overflow-y-auto p-xl">
+            <div class="border border-light-outline rounded-lg p-lg flex flex-col gap-md">
+              <h3 class="font-title text-title-sm text-light-on-surface">登记人员权限 (2)</h3>
+              <p class="font-body text-body-md text-light-on-surface-muted">王建国（主管技师）、李敏（登记台专员）。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll('.sg-tab');
+      const panels = ['panel-control', 'panel-notices', 'panel-items', 'panel-staff'].map(function (id) {
+        return document.getElementById(id);
+      });
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          tabs.forEach(function (t) {
+            t.setAttribute('aria-selected', 'false');
+            t.setAttribute('tabindex', '-1');
+            t.classList.remove('border-medical-blue', 'text-medical-blue-text');
+            t.classList.add('border-transparent', 'text-light-on-surface-muted');
+          });
+          panels.forEach(function (p) { if (p) p.hidden = true; });
+
+          tab.setAttribute('aria-selected', 'true');
+          tab.setAttribute('tabindex', '0');
+          tab.classList.add('border-medical-blue', 'text-medical-blue-text');
+          tab.classList.remove('border-transparent', 'text-light-on-surface-muted');
+
+          const target = document.getElementById(tab.getAttribute('aria-controls'));
+          if (target) target.hidden = false;
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

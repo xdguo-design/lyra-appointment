@@ -1,0 +1,456 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>排班设置 · 医技排班管理台</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'medical-blue': '#1677FF',
+        'medical-blue-tint': '#EDF0FF',
+        'medical-blue-border': '#AFC6FF',
+        'medical-blue-text': '#004398',
+        'teal-booked': '#0D9488',
+        'teal-booked-tint': '#F2FFFC',
+        'teal-booked-soft': '#CCFAF1',
+        'teal-booked-border': '#6BD8CB',
+        'teal-booked-text': '#005049',
+        'amber-pending': '#D97706',
+        'amber-pending-tint': '#FFFBEB',
+        'amber-pending-soft': '#FEF3C7',
+        'amber-pending-border': '#FCD34D',
+        'amber-pending-text': '#6E3900',
+        'red-cancel': '#DC2626',
+        'red-cancel-tint': '#FEF2F2',
+        'red-cancel-border': '#FCA5A5',
+        'red-cancel-text': '#93000A',
+        'purple-badge': '#7C3AED',
+        'purple-badge-tint': '#F5F3FF',
+        'purple-badge-text': '#5B21B6',
+        'light-primary': '#0059C7',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#191C1E',
+        'light-surface-canvas': '#F6F8FB',
+        'light-surface-subtle': '#F1F5F9',
+        'light-surface-hover': '#F8FAFC',
+        'light-on-surface-muted': '#5B5F61',
+        'light-on-surface-subtle': '#6E7073',
+        'light-outline': '#E2E8F0',
+        'light-outline-subtle': '#EFF1F4',
+        'light-outline-strong': '#CBD5E1',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="bg-light-surface-canvas text-light-on-surface font-body antialiased selection:bg-medical-blue-tint selection:text-medical-blue-text">
+  <div class="min-h-[1024px] lg:h-[1024px] flex flex-col overflow-x-hidden lg:overflow-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen|||lg:h-[1024px]===lg:h-screen">
+
+    <!-- 顶部精简页头 -->
+    <header class="bg-light-surface border-b border-light-outline px-xl py-sm flex flex-wrap items-center justify-between gap-md shrink-0">
+      <div class="flex items-center gap-md">
+        <div class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">calendar_month</span>
+        </div>
+        <div class="flex items-center gap-md">
+          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">医技排班管理台</h1>
+          <span class="hidden sm:inline-flex items-center px-sm py-xs rounded-full bg-light-surface-subtle text-light-on-surface-muted font-label text-label-sm" data-design-text-token="label-sm">
+            模板 / 周视图 / 渠道配额 / 节假日停诊
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-sm">
+        <span class="px-sm py-xs rounded-full bg-medical-blue-tint text-medical-blue-text font-label text-label-sm" data-design-text-token="label-sm">
+          阶段 2/4 · 排班号源发布
+        </span>
+        <button type="button" class="h-8 inline-flex items-center gap-xs px-md rounded bg-light-surface border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-subtle transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">event_busy</span>
+          <span data-design-text-token="label-md">节假日 / 串休</span>
+        </button>
+        <button type="button" class="h-8 inline-flex items-center gap-xs px-md rounded bg-light-surface border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-subtle transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">edit_calendar</span>
+          <span data-design-text-token="label-md">编辑周模板</span>
+        </button>
+        <button type="button" class="h-8 inline-flex items-center gap-xs px-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-medical-blue-text transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">auto_fix_high</span>
+          <span data-design-text-token="label-lg">生成下周排班</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 顶部 KPI 指标带 -->
+    <section aria-label="排班概览指标" class="px-md pt-md grid grid-cols-2 md:grid-cols-4 gap-md shrink-0">
+      <div class="bg-light-surface border border-light-outline rounded-lg px-lg py-md flex items-center justify-between shadow-sm">
+        <div class="flex flex-col gap-xs">
+          <span class="font-label text-label-md text-light-on-surface-muted" data-design-text-token="label-md">已启用服务组</span>
+          <span class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">4 / 5</span>
+        </div>
+        <span class="px-sm py-xs rounded-full bg-teal-booked-tint text-teal-booked-text font-label text-label-sm">正常运转</span>
+      </div>
+      <div class="bg-light-surface border border-light-outline rounded-lg px-lg py-md flex items-center justify-between shadow-sm">
+        <div class="flex flex-col gap-xs">
+          <span class="font-label text-label-md text-light-on-surface-muted" data-design-text-token="label-md">本周可约总号源</span>
+          <span class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">420</span>
+        </div>
+        <span class="px-sm py-xs rounded-full bg-medical-blue-tint text-medical-blue-text font-label text-label-sm tabular-nums">今日 65 段</span>
+      </div>
+      <div class="bg-light-surface border border-light-outline rounded-lg px-lg py-md flex items-center justify-between shadow-sm">
+        <div class="flex flex-col gap-xs">
+          <span class="font-label text-label-md text-light-on-surface-muted" data-design-text-token="label-md">当前已约占比</span>
+          <span class="font-headline text-headline-lg text-teal-booked-text tabular-nums" data-design-text-token="headline-lg">38.4%</span>
+        </div>
+        <span class="px-sm py-xs rounded-full bg-amber-pending-tint text-amber-pending-text font-label text-label-sm tabular-nums">早高峰偏紧</span>
+      </div>
+      <div class="bg-light-surface border border-light-outline rounded-lg px-lg py-md flex items-center justify-between shadow-sm">
+        <div class="flex flex-col gap-xs">
+          <span class="font-label text-label-md text-light-on-surface-muted" data-design-text-token="label-md">停诊 / 维护时段</span>
+          <span class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">1 天</span>
+        </div>
+        <span class="px-sm py-xs rounded-full bg-light-surface-subtle text-light-on-surface-muted font-label text-label-sm">12-20 周日</span>
+      </div>
+    </section>
+
+    <!-- 主体两栏工作台 -->
+    <main class="flex-1 min-h-0 p-md grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_310px] gap-md">
+
+      <!-- 【主区域 · 双模式排班矩阵（按总数数量池 / 按时间点占位池）】 -->
+      <section aria-label="周排班矩阵" class="bg-light-surface border border-light-outline rounded-lg flex flex-col min-h-0 overflow-hidden shadow-sm">
+        <!-- 工具栏 -->
+        <div class="px-lg py-md border-b border-light-outline-subtle flex flex-wrap items-center justify-between gap-md shrink-0">
+          <div class="flex items-center gap-md flex-wrap">
+            <h2 id="sched-group-title" class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">CT 检查预约</h2>
+            <span id="sched-group-code" class="font-mono text-mono-sm text-light-on-surface-muted" data-design-text-token="mono-sm">MT-SG-CT</span>
+            <span id="sched-mode-badge" class="px-sm py-xs rounded-full bg-teal-booked-tint text-teal-booked-text font-label text-label-sm">按总数预约 · 数量池 30分钟/段 · 容量4</span>
+          </div>
+
+          <div class="flex items-center gap-sm">
+            <div role="tablist" aria-label="排班模式切换" class="inline-flex rounded bg-light-surface-subtle p-xs gap-xs">
+              <button type="button" id="mode-pool-btn" role="tab" aria-selected="true" class="sched-mode-btn px-md py-xs rounded bg-light-surface text-medical-blue-text shadow-sm font-label text-label-sm">按总数（数量池）</button>
+              <button type="button" id="mode-point-btn" role="tab" aria-selected="false" class="sched-mode-btn px-md py-xs rounded text-light-on-surface-muted hover:text-light-on-surface font-label text-label-sm">按时间点（占位池）</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 周导航 + 模式规则说明 + 渠道配额条 -->
+        <div class="px-lg py-sm bg-light-surface-hover border-b border-light-outline-subtle flex flex-wrap items-center justify-between gap-md shrink-0">
+          <div class="flex items-center gap-sm">
+            <button type="button" class="px-sm py-xs rounded bg-light-surface border border-light-outline text-light-on-surface font-label text-label-sm hover:bg-light-surface-subtle">上一周</button>
+            <button type="button" class="px-sm py-xs rounded bg-medical-blue-tint border border-medical-blue-border text-medical-blue-text font-label text-label-sm">本周</button>
+            <button type="button" class="px-sm py-xs rounded bg-light-surface border border-light-outline text-light-on-surface font-label text-label-sm hover:bg-light-surface-subtle">下一周</button>
+            <span class="font-mono text-mono-sm text-light-on-surface tabular-nums ml-xs" data-design-text-token="mono-sm">2026-12-14 ~ 2026-12-20</span>
+          </div>
+
+          <!-- 渠道配额分配预览 -->
+          <div class="flex items-center gap-md font-body text-body-sm">
+            <span class="text-light-on-surface-muted">号源池配额：</span>
+            <span class="inline-flex items-center gap-xs text-medical-blue-text font-medium tabular-nums">门诊 60%</span>
+            <span class="inline-flex items-center gap-xs text-teal-booked-text font-medium tabular-nums">住院 30%</span>
+            <span class="inline-flex items-center gap-xs text-purple-badge-text font-medium tabular-nums">急诊预留 10%</span>
+          </div>
+        </div>
+
+        <!-- 面板一：按总数预约（数量池） -->
+        <div id="panel-pool-mode" class="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-lg flex flex-col gap-md">
+          <div class="px-md py-sm rounded bg-medical-blue-tint border border-medical-blue-border flex items-center justify-between gap-md text-body-sm text-medical-blue-text">
+            <span><strong>数量池规则：</strong>每 30 分钟时段共享总容量（如容量 4），患者预约时仅扣减该时段总余量，不绑定具体分钟点位。</span>
+            <span class="font-label text-label-sm shrink-0">当前单段容量：4</span>
+          </div>
+
+          <!-- 周一 12-14 -->
+          <div class="border border-medical-blue-border rounded-lg p-md bg-medical-blue-tint/20 flex flex-col md:flex-row gap-md items-start">
+            <div class="w-28 shrink-0 flex flex-col gap-xs">
+              <span class="font-title text-title-sm text-light-on-surface tabular-nums">12-14 周一</span>
+              <span class="font-body text-body-sm text-light-on-surface-muted tabular-nums">15 段 · 余 24/60</span>
+              <button type="button" class="text-left font-label text-label-sm text-red-cancel-text hover:underline">设停诊</button>
+            </div>
+            <div class="flex-1 flex flex-wrap gap-xs">
+              <span class="px-sm py-xs rounded bg-red-cancel-tint border border-red-cancel-border text-red-cancel-text font-mono text-mono-sm tabular-nums">08:00 满 0/4</span>
+              <span class="px-sm py-xs rounded bg-red-cancel-tint border border-red-cancel-border text-red-cancel-text font-mono text-mono-sm tabular-nums">08:30 满 0/4</span>
+              <span class="px-sm py-xs rounded bg-amber-pending-tint border border-amber-pending-border text-amber-pending-text font-mono text-mono-sm tabular-nums">09:00 余 1/4</span>
+              <span class="px-sm py-xs rounded bg-amber-pending-tint border border-amber-pending-border text-amber-pending-text font-mono text-mono-sm tabular-nums">09:30 余 1/4</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">10:00 余 2/4</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">10:30 余 3/4</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">11:00 余 4/4</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">13:30 余 3/4</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">14:00 余 4/4</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">14:30 余 4/4</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">15:00 余 4/4</span>
+            </div>
+          </div>
+
+          <!-- 周二 12-15 -->
+          <div class="border border-light-outline rounded-lg p-md bg-light-surface flex flex-col md:flex-row gap-md items-start">
+            <div class="w-28 shrink-0 flex flex-col gap-xs">
+              <span class="font-title text-title-sm text-light-on-surface tabular-nums">12-15 周二</span>
+              <span class="font-body text-body-sm text-light-on-surface-muted tabular-nums">15 段 · 余 38/60</span>
+            </div>
+            <div class="flex-1 flex flex-wrap gap-xs">
+              <span class="px-sm py-xs rounded bg-amber-pending-tint border border-amber-pending-border text-amber-pending-text font-mono text-mono-sm tabular-nums">08:00 余 1/4</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">08:30 余 2/4</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">09:00 余 3/4</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">09:30 余 4/4</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">10:00 余 4/4</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">10:30 余 4/4</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">13:30 余 4/4</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">14:00 余 4/4</span>
+            </div>
+          </div>
+
+          <!-- 周三 12-16 -->
+          <div class="border border-light-outline rounded-lg p-md bg-light-surface flex flex-col md:flex-row gap-md items-start">
+            <div class="w-28 shrink-0 flex flex-col gap-xs">
+              <span class="font-title text-title-sm text-light-on-surface tabular-nums">12-16 周三</span>
+              <span class="font-body text-body-sm text-light-on-surface-muted tabular-nums">15 段 · 余 48/60</span>
+            </div>
+            <div class="flex-1 flex flex-wrap gap-xs">
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">08:00 余 3/4</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">08:30 余 3/4</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">09:00 余 4/4</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">09:30 余 4/4</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">10:00 余 4/4</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">13:30 余 4/4</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">14:00 余 4/4</span>
+            </div>
+          </div>
+
+          <!-- 周日 12-20 停诊 -->
+          <div class="border border-dashed border-light-outline-strong rounded-lg p-md bg-light-surface-subtle flex items-center justify-between gap-md">
+            <div class="flex items-center gap-md">
+              <span class="font-title text-title-sm text-light-on-surface-muted tabular-nums">12-20 周日</span>
+              <span class="px-sm py-xs rounded bg-light-surface text-light-on-surface-muted font-label text-label-sm">设备例行保养停诊</span>
+            </div>
+            <button type="button" class="px-md py-xs rounded bg-light-surface border border-light-outline text-medical-blue-text font-label text-label-sm hover:bg-medical-blue-tint">恢复排班</button>
+          </div>
+        </div>
+
+        <!-- 面板二：按时间点预约（占位池 · 精准点位） -->
+        <div id="panel-point-mode" hidden class="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-lg flex flex-col gap-md">
+          <div class="px-md py-sm rounded bg-purple-badge-tint border border-light-outline flex items-center justify-between gap-md text-body-sm text-purple-badge-text">
+            <span><strong>时间点占位规则：</strong>按每 15 分钟生成独立时间点位，1 个点位对应 1 名患者（支持精准到分钟叫号，无总数余量概念）。</span>
+            <span class="font-label text-label-sm shrink-0">步长：15 分钟/点位</span>
+          </div>
+
+          <!-- 周一 12-14 精准时间点 -->
+          <div class="border border-medical-blue-border rounded-lg p-md bg-light-surface flex flex-col md:flex-row gap-md items-start">
+            <div class="w-28 shrink-0 flex flex-col gap-xs">
+              <span class="font-title text-title-sm text-light-on-surface tabular-nums">12-14 周一</span>
+              <span class="font-body text-body-sm text-light-on-surface-muted tabular-nums">24 点位 · 空 6</span>
+            </div>
+            <div class="flex-1 flex flex-wrap gap-xs">
+              <span class="px-sm py-xs rounded bg-red-cancel-tint border border-red-cancel-border text-red-cancel-text font-mono text-mono-sm tabular-nums">08:00 已约</span>
+              <span class="px-sm py-xs rounded bg-red-cancel-tint border border-red-cancel-border text-red-cancel-text font-mono text-mono-sm tabular-nums">08:15 已约</span>
+              <span class="px-sm py-xs rounded bg-red-cancel-tint border border-red-cancel-border text-red-cancel-text font-mono text-mono-sm tabular-nums">08:30 已约</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">08:45 空闲</span>
+              <span class="px-sm py-xs rounded bg-red-cancel-tint border border-red-cancel-border text-red-cancel-text font-mono text-mono-sm tabular-nums">09:00 已约</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">09:15 空闲</span>
+              <span class="px-sm py-xs rounded bg-light-surface-subtle border border-light-outline text-light-on-surface-muted font-mono text-mono-sm tabular-nums">09:30 锁定</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">09:45 空闲</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">10:00 空闲</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">10:15 空闲</span>
+            </div>
+          </div>
+
+          <!-- 周二 12-15 精准时间点 -->
+          <div class="border border-light-outline rounded-lg p-md bg-light-surface flex flex-col md:flex-row gap-md items-start">
+            <div class="w-28 shrink-0 flex flex-col gap-xs">
+              <span class="font-title text-title-sm text-light-on-surface tabular-nums">12-15 周二</span>
+              <span class="font-body text-body-sm text-light-on-surface-muted tabular-nums">24 点位 · 空 14</span>
+            </div>
+            <div class="flex-1 flex flex-wrap gap-xs">
+              <span class="px-sm py-xs rounded bg-red-cancel-tint border border-red-cancel-border text-red-cancel-text font-mono text-mono-sm tabular-nums">08:00 已约</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">08:15 空闲</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">08:30 空闲</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">08:45 空闲</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">09:00 空闲</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">09:15 空闲</span>
+              <span class="px-sm py-xs rounded bg-teal-booked-tint border border-teal-booked-border text-teal-booked-text font-mono text-mono-sm tabular-nums">09:30 空闲</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 【右栏 · 服务组负荷监控】 -->
+      <aside aria-label="服务组列表" class="bg-light-surface border border-light-outline rounded-lg flex flex-col min-h-0 overflow-hidden shadow-sm">
+        <div class="px-lg py-md border-b border-light-outline-subtle flex items-center justify-between shrink-0">
+          <h2 class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">服务组排班负荷</h2>
+          <span class="font-body text-body-sm text-light-on-surface-muted">点击切换模式</span>
+        </div>
+
+        <div class="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-md flex flex-col gap-md">
+          <button type="button" data-sg-mode="pool" data-sg-title="CT 检查预约" data-sg-code="MT-SG-CT" data-sg-badge="按总数预约 · 数量池 30分钟/段 · 容量4" class="sg-switch-btn text-left p-md rounded-lg bg-medical-blue-tint border border-medical-blue flex flex-col gap-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-sm text-medical-blue-text" data-design-text-token="title-sm">CT 检查预约</span>
+              <span class="px-xs py-xs rounded bg-teal-booked-tint text-teal-booked-text font-label text-label-sm">按总数 · 数量池</span>
+            </div>
+            <span class="font-mono text-mono-sm text-light-on-surface-muted" data-design-text-token="mono-sm">MT-SG-CT · 放射科</span>
+            <div class="w-full h-1.5 rounded-full bg-light-surface overflow-hidden">
+              <div class="h-full w-2/5 bg-medical-blue rounded-full"></div>
+            </div>
+            <span class="font-body text-body-sm text-light-on-surface-muted tabular-nums">今日 15 段 · 余 42/60</span>
+          </button>
+
+          <button type="button" data-sg-mode="point" data-sg-title="3.0T 磁共振预约" data-sg-code="MT-SG-MR3" data-sg-badge="按时间点预约 · 占位池 15分钟/点位" class="sg-switch-btn text-left p-md rounded-lg bg-light-surface border border-light-outline hover:border-medical-blue flex flex-col gap-sm transition-colors duration-state-change">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">3.0T 磁共振预约</span>
+              <span class="px-xs py-xs rounded bg-purple-badge-tint text-purple-badge-text font-label text-label-sm">按时间点 · 占位池</span>
+            </div>
+            <span class="font-mono text-mono-sm text-light-on-surface-muted" data-design-text-token="mono-sm">MT-SG-MR3 · 放射科</span>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-subtle overflow-hidden">
+              <div class="h-full w-4/5 bg-amber-pending rounded-full"></div>
+            </div>
+            <span class="font-body text-body-sm text-amber-pending-text tabular-nums">今日 24 点位 · 仅空 6 点</span>
+          </button>
+
+          <button type="button" data-sg-mode="pool" data-sg-title="超声检查预约" data-sg-code="MT-SG-US" data-sg-badge="按总数预约 · 数量池 20分钟/段 · 容量3" class="sg-switch-btn text-left p-md rounded-lg bg-light-surface border border-light-outline hover:border-medical-blue flex flex-col gap-sm transition-colors duration-state-change">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">超声检查预约</span>
+              <span class="px-xs py-xs rounded bg-teal-booked-tint text-teal-booked-text font-label text-label-sm">按总数 · 数量池</span>
+            </div>
+            <span class="font-mono text-mono-sm text-light-on-surface-muted" data-design-text-token="mono-sm">MT-SG-US · 超声科</span>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-subtle overflow-hidden">
+              <div class="h-full w-1/3 bg-teal-booked rounded-full"></div>
+            </div>
+            <span class="font-body text-body-sm text-light-on-surface-muted tabular-nums">今日 19 段 · 余 38/57</span>
+          </button>
+
+          <button type="button" data-sg-mode="point" data-sg-title="心电检查预约" data-sg-code="MT-SG-ECG" data-sg-badge="按时间点预约 · 占位池 15分钟/点位" class="sg-switch-btn text-left p-md rounded-lg bg-light-surface border border-light-outline hover:border-medical-blue flex flex-col gap-sm transition-colors duration-state-change">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">心电检查预约</span>
+              <span class="px-xs py-xs rounded bg-purple-badge-tint text-purple-badge-text font-label text-label-sm">按时间点 · 占位池</span>
+            </div>
+            <span class="font-mono text-mono-sm text-light-on-surface-muted" data-design-text-token="mono-sm">MT-SG-ECG · 功能科</span>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-subtle overflow-hidden">
+              <div class="h-full w-1/4 bg-teal-booked rounded-full"></div>
+            </div>
+            <span class="font-body text-body-sm text-light-on-surface-muted tabular-nums">今日 15 点位 · 空 12 点</span>
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const poolBtn = document.getElementById('mode-pool-btn');
+      const pointBtn = document.getElementById('mode-point-btn');
+      const poolPanel = document.getElementById('panel-pool-mode');
+      const pointPanel = document.getElementById('panel-point-mode');
+      const titleEl = document.getElementById('sched-group-title');
+      const codeEl = document.getElementById('sched-group-code');
+      const badgeEl = document.getElementById('sched-mode-badge');
+
+      function setMode(mode) {
+        if (mode === 'point') {
+          pointBtn.setAttribute('aria-selected', 'true');
+          pointBtn.classList.add('bg-light-surface', 'text-medical-blue-text', 'shadow-sm');
+          pointBtn.classList.remove('text-light-on-surface-muted');
+          poolBtn.setAttribute('aria-selected', 'false');
+          poolBtn.classList.remove('bg-light-surface', 'text-medical-blue-text', 'shadow-sm');
+          poolBtn.classList.add('text-light-on-surface-muted');
+          pointPanel.hidden = false;
+          poolPanel.hidden = true;
+        } else {
+          poolBtn.setAttribute('aria-selected', 'true');
+          poolBtn.classList.add('bg-light-surface', 'text-medical-blue-text', 'shadow-sm');
+          poolBtn.classList.remove('text-light-on-surface-muted');
+          pointBtn.setAttribute('aria-selected', 'false');
+          pointBtn.classList.remove('bg-light-surface', 'text-medical-blue-text', 'shadow-sm');
+          pointBtn.classList.add('text-light-on-surface-muted');
+          poolPanel.hidden = false;
+          pointPanel.hidden = true;
+        }
+      }
+
+      poolBtn.addEventListener('click', function () { setMode('pool'); });
+      pointBtn.addEventListener('click', function () { setMode('point'); });
+
+      document.querySelectorAll('.sg-switch-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.sg-switch-btn').forEach(function (b) {
+            b.classList.remove('bg-medical-blue-tint', 'border-medical-blue');
+            b.classList.add('bg-light-surface', 'border-light-outline');
+          });
+          btn.classList.add('bg-medical-blue-tint', 'border-medical-blue');
+          btn.classList.remove('bg-light-surface', 'border-light-outline');
+          if (titleEl) titleEl.textContent = btn.dataset.sgTitle || '';
+          if (codeEl) codeEl.textContent = btn.dataset.sgCode || '';
+          if (badgeEl) badgeEl.textContent = btn.dataset.sgBadge || '';
+          setMode(btn.dataset.sgMode || 'pool');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

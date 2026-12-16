@@ -1,0 +1,385 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>候诊区对外叫号大屏 · 3.0T 磁共振</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'medical-blue': '#1677FF',
+        'medical-blue-tint': '#EDF0FF',
+        'medical-blue-border': '#AFC6FF',
+        'medical-blue-text': '#004398',
+        'teal-booked': '#0D9488',
+        'teal-booked-tint': '#F2FFFC',
+        'teal-booked-soft': '#CCFAF1',
+        'teal-booked-border': '#6BD8CB',
+        'teal-booked-text': '#005049',
+        'amber-pending': '#D97706',
+        'amber-pending-tint': '#FFFBEB',
+        'amber-pending-soft': '#FEF3C7',
+        'amber-pending-border': '#FCD34D',
+        'amber-pending-text': '#6E3900',
+        'red-cancel': '#DC2626',
+        'red-cancel-tint': '#FEF2F2',
+        'red-cancel-border': '#FCA5A5',
+        'red-cancel-text': '#93000A',
+        'purple-badge': '#7C3AED',
+        'purple-badge-tint': '#F5F3FF',
+        'purple-badge-text': '#5B21B6',
+        'light-primary': '#0059C7',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#191C1E',
+        'light-surface-canvas': '#F6F8FB',
+        'light-surface-subtle': '#F1F5F9',
+        'light-surface-hover': '#F8FAFC',
+        'light-on-surface-muted': '#5B5F61',
+        'light-on-surface-subtle': '#6E7073',
+        'light-outline': '#E2E8F0',
+        'light-outline-subtle': '#EFF1F4',
+        'light-outline-strong': '#CBD5E1',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="bg-light-surface-canvas text-light-on-surface font-body antialiased selection:bg-medical-blue-tint selection:text-medical-blue-text">
+  <div class="min-h-[1024px] lg:h-[1024px] flex flex-col overflow-x-hidden lg:overflow-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen|||lg:h-[1024px]===lg:h-screen">
+
+    <!-- 1. 顶部大屏医院与科室标识栏 -->
+    <header class="bg-light-surface border-b border-light-outline px-2xl py-md flex flex-wrap items-center justify-between gap-md shrink-0">
+      <div class="flex items-center gap-md">
+        <div class="w-10 h-10 rounded-lg bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">campaign</span>
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-md flex-wrap">
+            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">放射科 · 3.0T 磁共振候诊叫号大屏</h1>
+            <span id="display-mode-badge" class="px-md py-xs rounded-full bg-medical-blue-tint border border-medical-blue-border text-medical-blue-text font-label text-label-sm">
+              按时段预约 · 到诊二次重排模式
+            </span>
+          </div>
+          <span class="font-body text-body-sm text-light-on-surface-muted">医学影像中心 2楼候诊大厅 · 姓名已做隐私脱敏显示</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-lg flex-wrap">
+        <!-- 切换大屏展示模式（按时段 vs 按点顺序） -->
+        <div role="tablist" aria-label="大屏队列模式" class="inline-flex p-xs rounded bg-light-surface-subtle gap-xs">
+          <button type="button" role="tab" id="btn-mode-slot" aria-selected="true" class="px-md py-xs rounded bg-light-surface text-medical-blue-text shadow-sm font-label text-label-sm transition-colors duration-state-change">
+            按时段队列
+          </button>
+          <button type="button" role="tab" id="btn-mode-point" aria-selected="false" class="px-md py-xs rounded text-light-on-surface-muted hover:text-light-on-surface font-label text-label-sm transition-colors duration-state-change">
+            按点顺序队列
+          </button>
+        </div>
+
+        <div class="text-right tabular-nums">
+          <div class="font-mono text-headline-md font-medium text-light-on-surface">08:15:24</div>
+          <div class="font-body text-body-sm text-light-on-surface-muted">2026-12-16 星期三</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. 正在叫号 / 请入室检查 醒目看板（按机房分卡） -->
+    <section aria-label="当前机房叫号看板" class="px-2xl pt-lg grid grid-cols-1 md:grid-cols-2 gap-lg shrink-0">
+      <!-- MR-1号机房 -->
+      <div class="bg-light-surface border-2 border-teal-booked rounded-xl p-lg shadow-sm flex items-center justify-between gap-lg">
+        <div class="flex flex-col gap-xs">
+          <div class="flex items-center gap-sm">
+            <span class="px-md py-xs rounded bg-teal-booked-soft text-teal-booked-text font-title text-title-sm">MR-1号机房</span>
+            <span class="font-body text-body-sm text-light-on-surface-muted">西门子 3.0T · 门禁已开启</span>
+          </div>
+          <div class="flex items-baseline gap-md pt-xs">
+            <span class="font-headline text-display-lg text-teal-booked-text tabular-nums">A006</span>
+            <span class="font-headline text-headline-lg text-light-on-surface">陈*明</span>
+            <span class="px-sm py-xs rounded-full bg-teal-booked-tint text-teal-booked-text font-label text-label-sm">正在检查</span>
+          </div>
+        </div>
+
+        <div class="p-md rounded-lg bg-medical-blue-tint border border-medical-blue-border flex flex-col gap-xs text-right shrink-0">
+          <span class="font-label text-label-sm text-medical-blue-text">下一位准备入室</span>
+          <span class="font-mono text-headline-md font-medium text-medical-blue-text tabular-nums">A008 张*远</span>
+          <span class="font-body text-body-sm text-medical-blue-text">请到 MR-1 门外候检</span>
+        </div>
+      </div>
+
+      <!-- MR-2号机房（急诊优先叫号） -->
+      <div class="bg-light-surface border-2 border-medical-blue rounded-xl p-lg shadow-sm flex items-center justify-between gap-lg">
+        <div class="flex flex-col gap-xs">
+          <div class="flex items-center gap-sm">
+            <span class="px-md py-xs rounded bg-medical-blue-tint text-medical-blue-text font-title text-title-sm">MR-2号机房</span>
+            <span class="font-body text-body-sm text-light-on-surface-muted">西门子 3.0T · 正在叫号</span>
+          </div>
+          <div class="flex items-baseline gap-md pt-xs">
+            <span class="font-headline text-display-lg text-red-cancel-text tabular-nums">J001</span>
+            <span class="font-headline text-headline-lg text-light-on-surface">王*国</span>
+            <span class="px-sm py-xs rounded-full bg-red-cancel-tint text-red-cancel-text font-label text-label-sm">急诊优先 · 请立即入室</span>
+          </div>
+        </div>
+
+        <div class="p-md rounded-lg bg-light-surface-subtle border border-light-outline flex flex-col gap-xs text-right shrink-0">
+          <span class="font-label text-label-sm text-light-on-surface-muted">下一位准备入室</span>
+          <span class="font-mono text-headline-md font-medium text-light-on-surface tabular-nums">B004 李*梅</span>
+          <span class="font-body text-body-sm text-light-on-surface-muted">住院轮椅优先安排</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 主体两栏：左侧等待叫号队列 + 右侧过号重排与候诊须知 -->
+    <main class="flex-1 min-h-0 px-2xl py-lg grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-lg">
+
+      <!-- 左栏：等待叫号队列 -->
+      <section aria-label="等待叫号队列" class="bg-light-surface border border-light-outline rounded-xl flex flex-col min-h-0 overflow-hidden shadow-sm">
+        <header class="px-xl py-md border-b border-light-outline flex items-center justify-between gap-md shrink-0">
+          <div class="flex items-center gap-sm">
+            <h2 class="font-headline text-headline-md text-light-on-surface">等待叫号队列</h2>
+            <span class="px-sm py-xs rounded-full bg-amber-pending-tint text-amber-pending-text font-mono text-mono-sm tabular-nums">共 6 人候诊</span>
+          </div>
+          <span id="queue-rule-hint" class="font-body text-body-sm text-light-on-surface-muted">
+            排序规则：急诊优先 → 预约时段内按签到先后顺延
+          </span>
+        </header>
+
+        <div class="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 bg-light-surface-hover border-b border-light-outline z-10">
+              <tr class="font-label text-label-md text-light-on-surface-muted">
+                <th class="py-md px-xl">队列顺位</th>
+                <th class="py-md px-xl">排队号</th>
+                <th class="py-md px-xl">患者姓名</th>
+                <th class="py-md px-xl">分配机房</th>
+                <th id="col-time-header" class="py-md px-xl">预约时段 / 签到</th>
+                <th class="py-md px-xl text-right">候诊状态</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-subtle font-body text-body-md">
+              <tr class="bg-medical-blue-tint/40">
+                <td class="py-md px-xl font-mono text-mono-sm font-medium text-medical-blue-text tabular-nums">第 1 位</td>
+                <td class="py-md px-xl font-mono text-headline-md font-medium text-medical-blue-text tabular-nums">A008</td>
+                <td class="py-md px-xl font-title text-title-sm text-light-on-surface">张*远</td>
+                <td class="py-md px-xl font-medium text-light-on-surface">MR-1号机房</td>
+                <td class="py-md px-xl font-mono text-mono-sm text-light-on-surface-muted tabular-nums queue-time-cell" data-slot-text="08:00时段 · 08:05签" data-point-text="08:00点 · 第1顺位">08:00时段 · 08:05签</td>
+                <td class="py-md px-xl text-right">
+                  <span class="px-md py-xs rounded-full bg-medical-blue-tint text-medical-blue-text font-label text-label-sm">准备入室</span>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="py-md px-xl font-mono text-mono-sm font-medium text-light-on-surface-muted tabular-nums">第 2 位</td>
+                <td class="py-md px-xl font-mono text-headline-md font-medium text-light-on-surface tabular-nums">B004</td>
+                <td class="py-md px-xl font-title text-title-sm text-light-on-surface">李*梅</td>
+                <td class="py-md px-xl font-medium text-light-on-surface">MR-2号机房</td>
+                <td class="py-md px-xl font-mono text-mono-sm text-light-on-surface-muted tabular-nums queue-time-cell" data-slot-text="08:30时段 · 08:14签" data-point-text="08:15点 · 第2顺位">08:30时段 · 08:14签</td>
+                <td class="py-md px-xl text-right">
+                  <span class="px-md py-xs rounded-full bg-amber-pending-tint text-amber-pending-text font-label text-label-sm">候诊中</span>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="py-md px-xl font-mono text-mono-sm font-medium text-light-on-surface-muted tabular-nums">第 3 位</td>
+                <td class="py-md px-xl font-mono text-headline-md font-medium text-light-on-surface tabular-nums">A009</td>
+                <td class="py-md px-xl font-title text-title-sm text-light-on-surface">刘*华</td>
+                <td class="py-md px-xl font-medium text-light-on-surface">MR-1号机房</td>
+                <td class="py-md px-xl font-mono text-mono-sm text-light-on-surface-muted tabular-nums queue-time-cell" data-slot-text="08:30时段 · 08:15签" data-point-text="08:30点 · 第3顺位">08:30时段 · 08:15签</td>
+                <td class="py-md px-xl text-right">
+                  <span class="px-md py-xs rounded-full bg-amber-pending-tint text-amber-pending-text font-label text-label-sm">候诊中</span>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="py-md px-xl font-mono text-mono-sm font-medium text-light-on-surface-muted tabular-nums">第 4 位</td>
+                <td class="py-md px-xl font-mono text-headline-md font-medium text-light-on-surface tabular-nums">A010</td>
+                <td class="py-md px-xl font-title text-title-sm text-light-on-surface">赵*敏</td>
+                <td class="py-md px-xl font-medium text-light-on-surface">MR-2号机房</td>
+                <td class="py-md px-xl font-mono text-mono-sm text-light-on-surface-muted tabular-nums queue-time-cell" data-slot-text="09:00时段 · 08:16签" data-point-text="08:45点 · 第4顺位">09:00时段 · 08:16签</td>
+                <td class="py-md px-xl text-right">
+                  <span class="px-md py-xs rounded-full bg-amber-pending-tint text-amber-pending-text font-label text-label-sm">候诊中</span>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="py-md px-xl font-mono text-mono-sm font-medium text-light-on-surface-muted tabular-nums">第 5 位</td>
+                <td class="py-md px-xl font-mono text-headline-md font-medium text-light-on-surface tabular-nums">A011</td>
+                <td class="py-md px-xl font-title text-title-sm text-light-on-surface">孙*强</td>
+                <td class="py-md px-xl font-medium text-light-on-surface">MR-1号机房</td>
+                <td class="py-md px-xl font-mono text-mono-sm text-light-on-surface-muted tabular-nums queue-time-cell" data-slot-text="09:00时段 · 08:18签" data-point-text="09:00点 · 第5顺位">09:00时段 · 08:18签</td>
+                <td class="py-md px-xl text-right">
+                  <span class="px-md py-xs rounded-full bg-amber-pending-tint text-amber-pending-text font-label text-label-sm">候诊中</span>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="py-md px-xl font-mono text-mono-sm font-medium text-light-on-surface-muted tabular-nums">第 6 位</td>
+                <td class="py-md px-xl font-mono text-headline-md font-medium text-light-on-surface tabular-nums">A012</td>
+                <td class="py-md px-xl font-title text-title-sm text-light-on-surface">吴*芳</td>
+                <td class="py-md px-xl font-medium text-light-on-surface">MR-2号机房</td>
+                <td class="py-md px-xl font-mono text-mono-sm text-light-on-surface-muted tabular-nums queue-time-cell" data-slot-text="09:30时段 · 08:20签" data-point-text="09:15点 · 第6顺位">09:30时段 · 08:20签</td>
+                <td class="py-md px-xl text-right">
+                  <span class="px-md py-xs rounded-full bg-amber-pending-tint text-amber-pending-text font-label text-label-sm">候诊中</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 右栏：已过号提示 + 检查须知 -->
+      <aside aria-label="过号提示与候诊须知" class="flex flex-col gap-lg min-h-0">
+        <!-- 已过号患者 -->
+        <section class="bg-light-surface border border-light-outline rounded-xl p-lg flex flex-col gap-md shadow-sm">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-headline-md text-light-on-surface">已过号提示</h2>
+            <span class="px-sm py-xs rounded-full bg-red-cancel-tint text-red-cancel-text font-label text-label-sm">请到分诊台顺延</span>
+          </div>
+
+          <div class="p-md rounded-lg bg-red-cancel-tint border border-red-cancel-border flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-md">
+              <span class="font-mono text-headline-md font-medium text-red-cancel-text tabular-nums">A005</span>
+              <span class="font-title text-title-sm text-light-on-surface">周*国</span>
+            </div>
+            <span class="font-body text-body-sm text-red-cancel-text">08:00时段 · 已过号</span>
+          </div>
+        </section>
+
+        <!-- 候诊与安全须知 -->
+        <section class="flex-1 bg-light-surface border border-light-outline rounded-xl p-lg flex flex-col gap-md shadow-sm">
+          <div class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-title-sm text-amber-pending-text" aria-hidden="true">info</span>
+            <h2 class="font-headline text-headline-md text-light-on-surface">3.0T 磁共振候诊须知</h2>
+          </div>
+
+          <ul class="flex flex-col gap-md font-body text-body-md text-light-on-surface-muted leading-relaxed">
+            <li class="p-sm rounded bg-light-surface-subtle">1. 已预约患者请先在候诊区自助机或分诊台扫码签到，签到后自动进入叫号队列。</li>
+            <li class="p-sm rounded bg-amber-pending-tint text-amber-pending-text border border-amber-pending-border">2. 高场强磁共振严禁携带手机、钥匙、手表、磁卡、硬币及金属饰品进入机房。</li>
+            <li class="p-sm rounded bg-light-surface-subtle">3. 过号患者请联系分诊台护士顺延重排；急诊危重及行动不便患者按规定优先检查。</li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+
+    <!-- 4. 底部语音播报状态栏 -->
+    <footer class="bg-light-surface border-t border-light-outline px-2xl py-sm flex items-center justify-between gap-md shrink-0">
+      <div class="flex items-center gap-sm min-w-0">
+        <span class="px-sm py-xs rounded bg-medical-blue-tint text-medical-blue-text font-label text-label-sm shrink-0">语音播报中</span>
+        <span class="font-body text-body-md text-light-on-surface truncate">
+          请 J001 号 王*国 携带检查单立即到 MR-2 号机房检查；请 A008 号 张*远 到 MR-1 号机房外准备候检。
+        </span>
+      </div>
+      <span class="font-mono text-mono-sm text-light-on-surface-muted tabular-nums shrink-0">分诊大屏 · 每 5 秒自动同步</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const btnSlot = document.getElementById('btn-mode-slot');
+      const btnPoint = document.getElementById('btn-mode-point');
+      const badge = document.getElementById('display-mode-badge');
+      const hint = document.getElementById('queue-rule-hint');
+      const colHeader = document.getElementById('col-time-header');
+      const cells = document.querySelectorAll('.queue-time-cell');
+
+      function setMode(mode) {
+        const isPoint = mode === 'point';
+        const activeBtn = isPoint ? btnPoint : btnSlot;
+        const inactiveBtn = isPoint ? btnSlot : btnPoint;
+        activeBtn.setAttribute('aria-selected', 'true');
+        activeBtn.classList.add('bg-light-surface', 'text-medical-blue-text', 'shadow-sm');
+        activeBtn.classList.remove('text-light-on-surface-muted');
+        inactiveBtn.setAttribute('aria-selected', 'false');
+        inactiveBtn.classList.remove('bg-light-surface', 'text-medical-blue-text', 'shadow-sm');
+        inactiveBtn.classList.add('text-light-on-surface-muted');
+
+        if (badge) {
+          badge.textContent = isPoint ? '按点预约 · 严格顺序叫号模式' : '按时段预约 · 到诊二次重排模式';
+        }
+        if (hint) {
+          hint.textContent = isPoint
+            ? '排序规则：按预约时间点严格顺序排队（急诊优先）'
+            : '排序规则：急诊优先 → 预约时段内按签到先后顺延';
+        }
+        if (colHeader) {
+          colHeader.textContent = isPoint ? '预约时间点 / 顺位' : '预约时段 / 签到';
+        }
+        cells.forEach(function (td) {
+          td.textContent = isPoint ? td.dataset.pointText : td.dataset.slotText;
+        });
+      }
+
+      if (btnSlot) btnSlot.addEventListener('click', function () { setMode('slot'); });
+      if (btnPoint) btnPoint.addEventListener('click', function () { setMode('point'); });
+    })();
+  </script>
+
+
+</body></html>
